@@ -48,7 +48,7 @@
   - 产出：`cmd_stats()`，默认当月、`--month` 指定。
   - 验证：`python ledger.py stats --month 2026-11` 按金额降序列出分类并打印总计；无记录月份打印 `<月> 没有记录`。
 
-- [ ] **2.4 export 命令**
+- [x] **2.4 export 命令**
   - 产出：`cmd_export()` + `_rows_to_csv()`（表头、元字符串金额、UTF-8 BOM）。
   - 验证：`python ledger.py export --month 2026-11` 输出表头 + 记录；`--output out.csv` 生成文件，用 Excel/文本打开中文不乱码。
 

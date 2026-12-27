@@ -3,6 +3,9 @@
 from __future__ import annotations
 
 import argparse
+import csv
+import io
+import sys
 import unicodedata
 from datetime import date
 
@@ -37,6 +40,11 @@ def build_parser() -> argparse.ArgumentParser:
     p_stats.add_argument("--month", help="月份 YYYY-MM，默认当月")
     p_stats.set_defaults(func=cmd_stats)
 
+    p_export = sub.add_parser("export", help="导出 CSV")
+    p_export.add_argument("--month", help="只导出某月 YYYY-MM，省略导出全部")
+    p_export.add_argument("--output", help="写入文件路径，省略打印到 stdout")
+    p_export.set_defaults(func=cmd_export)
+
     return parser
 
 
@@ -67,9 +75,7 @@ def _parse_date(text: str | None) -> str:
         raise SystemExit(f"日期格式不正确：{text!r}，应为 YYYY-MM-DD") from None
 
 
-def _parse_month(text: str | None) -> str:
-    if text is None:
-        return date.today().strftime("%Y-%m")
+def _validate_month(text: str) -> str:
     if (
         len(text) != 7
         or text[4] != "-"
@@ -82,6 +88,12 @@ def _parse_month(text: str | None) -> str:
     if year < 1 or not 1 <= month <= 12:
         raise SystemExit(f"月份格式不正确：{text!r}，应为 YYYY-MM")
     return text
+
+
+def _parse_month(text: str | None) -> str:
+    if text is None:
+        return date.today().strftime("%Y-%m")
+    return _validate_month(text)
 
 
 def _open_db():
@@ -157,6 +169,40 @@ def cmd_stats(args) -> None:
     total_cnt = sum(r["cnt"] for r in rows)
     total_cents = sum(r["total_cents"] for r in rows)
     print(f"总计：{total_cnt} 笔，{format_amount(total_cents)} 元")
+
+
+def cmd_export(args) -> None:
+    month = _validate_month(args.month) if args.month is not None else None
+
+    conn, _ = _open_db()
+    try:
+        rows = db.fetch_for_export(conn, month)
+    finally:
+        conn.close()
+
+    csv_text = _rows_to_csv(rows)
+    if args.output:
+        with open(args.output, "w", encoding="utf-8", newline="") as f:
+            f.write(csv_text)
+    else:
+        try:
+            sys.stdout.write(csv_text)
+        except UnicodeEncodeError:
+            sys.stdout.buffer.write(csv_text.encode("utf-8"))
+
+
+def _rows_to_csv(rows) -> str:
+    buf = io.StringIO()
+    writer = csv.writer(buf, lineterminator="\n")
+    writer.writerow(("日期", "金额", "分类", "说明"))
+    for r in rows:
+        writer.writerow((
+            r["date"],
+            format_amount(r["amount_cents"]),
+            r["category"],
+            r["description"],
+        ))
+    return "﻿" + buf.getvalue()
 
 
 # ---------------------------------------------------------------------------

@@ -37,3 +37,12 @@ def test_stats_monthly(db_path, capsys):
     assert "餐饮" in out
     assert "交通" in out
     assert "15.50" in out  # 总计
+
+
+def test_export_month(db_path, capsys):
+    cli.main(["add", "12.5", "餐饮", "午饭", "--date", "2026-11-01"])
+    cli.main(["export", "--month", "2026-11"])
+    out = capsys.readouterr().out
+    assert "日期,金额,分类,说明" in out
+    assert "12.50" in out
+    assert "餐饮" in out

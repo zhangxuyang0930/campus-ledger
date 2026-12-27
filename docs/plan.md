@@ -13,7 +13,7 @@
 
 > 目标：不写任何命令行，先把分类、金额、数据库三块纯逻辑做完，各自有单元测试。CLI 在里程碑 2 再接入。
 
-- [ ] **1.1 分类模块** `campus_ledger/categories.py`
+- [x] **1.1 分类模块** `campus_ledger/categories.py`
   - 产出：`CATEGORIES` 常量元组 + `is_valid(category) -> bool`。
   - 验证：`tests/test_categories.py` 覆盖合法/非法分类，`pytest tests/test_categories.py -q` 通过。
 

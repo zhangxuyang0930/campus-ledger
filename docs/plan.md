@@ -36,7 +36,7 @@
 
 > 目标：六个子命令逐条实现，每条都能在终端手动跑通。
 
-- [ ] **2.1 骨架 + add 命令** `campus_ledger/cli.py`
+- [x] **2.1 骨架 + add 命令** `campus_ledger/cli.py`
   - 产出：`build_parser()`（subparsers）+ `cmd_add()`，含金额/分类/日期校验与中文报错。
   - 验证：`python ledger.py add 12.5 餐饮 午饭 和舍友` 打印 `已记录 #1 ...`；`python ledger.py add 5 不存在 x` 报错并列出可选分类（非零退出）。
 

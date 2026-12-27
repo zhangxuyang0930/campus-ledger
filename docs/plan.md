@@ -52,7 +52,7 @@
   - 产出：`cmd_export()` + `_rows_to_csv()`（表头、元字符串金额、UTF-8 BOM）。
   - 验证：`python ledger.py export --month 2026-11` 输出表头 + 记录；`--output out.csv` 生成文件，用 Excel/文本打开中文不乱码。
 
-- [ ] **2.5 delete 命令**
+- [x] **2.5 delete 命令**
   - 产出：`cmd_delete()`，默认 `input()` 确认、`--yes` 跳过。
   - 验证：`python ledger.py delete 1` 先打印目标并询问，`y` 删除、`n` 取消；`delete 1 --yes` 直接删；id 不存在报错。
 

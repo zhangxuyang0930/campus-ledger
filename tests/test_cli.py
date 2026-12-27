@@ -10,6 +10,15 @@ def db_path(tmp_path, monkeypatch):
     return path
 
 
+def _first_id(path):
+    conn = db.get_conn(path)
+    try:
+        row = db.list_entries(conn, 1)[0]
+    finally:
+        conn.close()
+    return row["id"]
+
+
 def test_add_then_list(db_path, capsys):
     cli.main(["add", "12.5", "餐饮", "午饭", "和舍友"])
     cli.main(["list"])
@@ -46,3 +55,14 @@ def test_export_month(db_path, capsys):
     assert "日期,金额,分类,说明" in out
     assert "12.50" in out
     assert "餐饮" in out
+
+
+def test_delete(db_path, capsys):
+    cli.main(["add", "10", "餐饮", "午饭"])
+    eid = _first_id(db_path)
+    cli.main(["delete", str(eid), "--yes"])
+    capsys.readouterr()  # 清掉 add/delete 的输出
+    cli.main(["list"])
+    out = capsys.readouterr().out
+    assert "午饭" not in out
+    assert "（还没有记录）" in out

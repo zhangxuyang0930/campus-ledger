@@ -45,6 +45,11 @@ def build_parser() -> argparse.ArgumentParser:
     p_export.add_argument("--output", help="写入文件路径，省略打印到 stdout")
     p_export.set_defaults(func=cmd_export)
 
+    p_delete = sub.add_parser("delete", help="删除某条记录")
+    p_delete.add_argument("id", type=int, help="记录 id")
+    p_delete.add_argument("-y", "--yes", action="store_true", help="跳过确认，直接删除")
+    p_delete.set_defaults(func=cmd_delete)
+
     return parser
 
 
@@ -189,6 +194,31 @@ def cmd_export(args) -> None:
             sys.stdout.write(csv_text)
         except UnicodeEncodeError:
             sys.stdout.buffer.write(csv_text.encode("utf-8"))
+
+
+def cmd_delete(args) -> None:
+    conn, _ = _open_db()
+    try:
+        entry = db.get_entry(conn, args.id)
+        if entry is None:
+            raise SystemExit(f"记录不存在：#{args.id}")
+
+        print(
+            f"将删除：#{entry['id']}  {entry['date']}  "
+            f"{format_amount(entry['amount_cents'])} 元  "
+            f"[{entry['category']}]  {entry['description']}"
+        )
+        if not args.yes:
+            answer = input("确认删除？(y/N) ")
+            if answer.strip().lower() not in ("y", "yes"):
+                print("已取消")
+                return
+
+        db.delete_entry(conn, args.id)
+    finally:
+        conn.close()
+
+    print(f"已删除 #{args.id}")
 
 
 def _rows_to_csv(rows) -> str:

@@ -10,6 +10,15 @@ def db_path(tmp_path, monkeypatch):
     return path
 
 
+def test_add_then_list(db_path, capsys):
+    cli.main(["add", "12.5", "餐饮", "午饭", "和舍友"])
+    cli.main(["list"])
+    out = capsys.readouterr().out
+    assert "12.50" in out
+    assert "餐饮" in out
+    assert "午饭 和舍友" in out
+
+
 def test_add_invalid_category(db_path):
     with pytest.raises(SystemExit):
         cli.main(["add", "10", "不存在", "x"])

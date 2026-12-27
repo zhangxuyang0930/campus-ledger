@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import unicodedata
 from datetime import date
 
 from . import categories as categories_mod
@@ -27,6 +28,10 @@ def build_parser() -> argparse.ArgumentParser:
     p_add.add_argument("desc", nargs="*", help="说明（可含空格）")
     p_add.add_argument("--date", help="日期 YYYY-MM-DD，默认今天")
     p_add.set_defaults(func=cmd_add)
+
+    p_list = sub.add_parser("list", help="列出最近的记录")
+    p_list.add_argument("--limit", type=int, default=10, help="显示条数，默认 10")
+    p_list.set_defaults(func=cmd_list)
 
     return parser
 
@@ -83,9 +88,62 @@ def cmd_add(args) -> None:
     print(f"已记录 #{entry_id}  {day}  {format_amount(cents)} 元  [{category}]  {desc}")
 
 
+def cmd_list(args) -> None:
+    if args.limit < 1:
+        raise SystemExit("--limit 必须 >= 1")
+
+    conn, _ = _open_db()
+    try:
+        rows = db.list_entries(conn, args.limit)
+    finally:
+        conn.close()
+
+    if not rows:
+        print("（还没有记录）")
+        return
+
+    _print_table(
+        ("ID", "日期", "金额", "分类", "说明"),
+        [
+            (str(r["id"]), r["date"], format_amount(r["amount_cents"]),
+             r["category"], r["description"])
+            for r in rows
+        ],
+    )
+
+
 # ---------------------------------------------------------------------------
 # 输出辅助
 # ---------------------------------------------------------------------------
+
+def _display_width(s: str) -> int:
+    """按终端显示宽度计算字符串宽度（中文等宽字符按 2 列）。"""
+    w = 0
+    for ch in s:
+        w += 2 if unicodedata.east_asian_width(ch) in ("W", "F") else 1
+    return w
+
+
+def _pad(s: str, width: int) -> str:
+    return s + " " * max(0, width - _display_width(s))
+
+
+def _print_table(headers, rows) -> None:
+    matrix = [list(headers)] + [list(r) for r in rows]
+    ncols = len(headers)
+    widths = [
+        max(_display_width(matrix[i][c]) for i in range(len(matrix))) + 2
+        for c in range(ncols)
+    ]
+
+    def render(row):
+        return "".join(_pad(row[c], widths[c]) for c in range(ncols)).rstrip()
+
+    print(render(matrix[0]))
+    print("-" * sum(widths))
+    for row in matrix[1:]:
+        print(render(row))
+
 
 def main(argv=None) -> None:
     parser = build_parser()

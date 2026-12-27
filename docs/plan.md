@@ -40,7 +40,7 @@
   - 产出：`build_parser()`（subparsers）+ `cmd_add()`，含金额/分类/日期校验与中文报错。
   - 验证：`python ledger.py add 12.5 餐饮 午饭 和舍友` 打印 `已记录 #1 ...`；`python ledger.py add 5 不存在 x` 报错并列出可选分类（非零退出）。
 
-- [ ] **2.2 list 命令**
+- [x] **2.2 list 命令**
   - 产出：`cmd_list()` + 中文等宽表格输出（`_display_width`/`_print_table`）。
   - 验证：`python ledger.py list` 打印表头 + 记录，中文列对齐；空库打印 `（还没有记录）`；`--limit 0` 报错。
 

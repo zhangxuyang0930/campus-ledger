@@ -78,3 +78,49 @@ def get_entry(conn: sqlite3.Connection, entry_id: int) -> sqlite3.Row | None:
         (entry_id,),
     )
     return cur.fetchone()
+
+
+def update_entry(conn: sqlite3.Connection, entry_id: int, **fields) -> None:
+    """只更新传入的字段；字段键限于 amount_cents / category / description / date。"""
+    allowed = {"amount_cents", "category", "description", "date"}
+    updates = {k: v for k, v in fields.items() if k in allowed and v is not None}
+    if not updates:
+        return
+    set_clause = ", ".join(f"{k} = ?" for k in updates)
+    params = list(updates.values()) + [entry_id]
+    conn.execute(f"UPDATE entries SET {set_clause} WHERE id = ?", params)
+    conn.commit()
+
+
+def delete_entry(conn: sqlite3.Connection, entry_id: int) -> bool:
+    """删除一条记录，返回是否真的删除了。"""
+    cur = conn.execute("DELETE FROM entries WHERE id = ?", (entry_id,))
+    conn.commit()
+    return cur.rowcount > 0
+
+
+def stats_by_category(conn: sqlite3.Connection, month: str) -> list:
+    """按月按分类汇总，返回按合计金额降序的行（category, cnt, total_cents）。"""
+    cur = conn.execute(
+        "SELECT category, COUNT(*) AS cnt, SUM(amount_cents) AS total_cents "
+        "FROM entries WHERE date LIKE ? "
+        "GROUP BY category ORDER BY total_cents DESC",
+        (month + "-%",),
+    )
+    return cur.fetchall()
+
+
+def fetch_for_export(conn: sqlite3.Connection, month: str | None = None) -> list:
+    """取用于导出的记录（date, amount_cents, category, description），按日期升序。"""
+    if month:
+        cur = conn.execute(
+            "SELECT date, amount_cents, category, description FROM entries "
+            "WHERE date LIKE ? ORDER BY date ASC, id ASC",
+            (month + "-%",),
+        )
+    else:
+        cur = conn.execute(
+            "SELECT date, amount_cents, category, description FROM entries "
+            "ORDER BY date ASC, id ASC"
+        )
+    return cur.fetchall()

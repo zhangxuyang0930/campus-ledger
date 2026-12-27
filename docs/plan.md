@@ -26,7 +26,7 @@
   - 产出：`resolve_db_path()`、`get_conn()`、`init_db()`、`add_entry()`、`list_entries()`、`get_entry()`。
   - 验证：`tests/test_db.py` 里用 `tmp_path` 建临时库，覆盖 add→list 排序（`date DESC, id DESC`）、`--limit`、按 id 取单条；`pytest tests/test_db.py -q` 通过。
 
-- [ ] **1.4 变更与统计** `campus_ledger/db.py`（下）
+- [x] **1.4 变更与统计** `campus_ledger/db.py`（下）
   - 产出：`update_entry()`（只更新指定字段）、`delete_entry()`、`stats_by_category()`（按月过滤 + GROUP BY + 降序）、`fetch_for_export()`（全部/按月）。
   - 验证：扩展 `tests/test_db.py`，覆盖「update 只改传入字段」「delete 幂等（删不存在返回 False）」「stats 排除其他月份」「导出按月筛选」；全量通过。
 

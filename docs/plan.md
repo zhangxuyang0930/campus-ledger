@@ -22,7 +22,7 @@
   - 边界务必覆盖：整数、一位/两位小数、前导零、前后空格；拒绝空/非数字/`<=0`/超过两位小数/负号/科学计数法。
   - 验证：`tests/test_money.py` 用 `parametrize` 覆盖上述边界，`pytest tests/test_money.py -q` 通过。
 
-- [ ] **1.3 建表 + 基础查询** `campus_ledger/db.py`（上）
+- [x] **1.3 建表 + 基础查询** `campus_ledger/db.py`（上）
   - 产出：`resolve_db_path()`、`get_conn()`、`init_db()`、`add_entry()`、`list_entries()`、`get_entry()`。
   - 验证：`tests/test_db.py` 里用 `tmp_path` 建临时库，覆盖 add→list 排序（`date DESC, id DESC`）、`--limit`、按 id 取单条；`pytest tests/test_db.py -q` 通过。
 

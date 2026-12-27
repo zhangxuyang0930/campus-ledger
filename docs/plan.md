@@ -66,7 +66,7 @@
 
 > 目标：打通两种运行方式，用端到端测试锁住整条链路，写 README，做最终验收。
 
-- [ ] **3.1 运行入口**
+- [x] **3.1 运行入口**
   - 产出：`campus_ledger/__main__.py`（`python -m campus_ledger`）+ 根目录 `ledger.py`（`python ledger.py`）+ 完善 `.gitignore`（忽略 `.venv/`、`__pycache__/`、`ledger.db`）。
   - 验证：两种方式各跑一遍 `add` + `list`，输出一致。
 

@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import csv
 import io
+import re
 import sys
 import unicodedata
 from datetime import date
@@ -79,13 +80,21 @@ def _validate_category(category: str) -> str:
     return category
 
 
+_DATE_RE = re.compile(r"^(\d{4})-(\d{2})-(\d{2})$")
+
+
 def _parse_date(text: str | None) -> str:
     if text is None:
         return date.today().isoformat()
+    m = _DATE_RE.match(text)
+    if m is None:
+        raise SystemExit(f"日期格式不正确：{text!r}，应为 YYYY-MM-DD")
+    year, month, day = map(int, m.groups())
     try:
-        return date.fromisoformat(text).isoformat()
+        date(year, month, day)
     except ValueError:
         raise SystemExit(f"日期格式不正确：{text!r}，应为 YYYY-MM-DD") from None
+    return text
 
 
 def _validate_month(text: str) -> str:

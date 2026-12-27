@@ -38,6 +38,20 @@ def test_add_invalid_amount(db_path):
         cli.main(["add", "-5", "餐饮", "x"])
 
 
+@pytest.mark.parametrize(
+    "bad_date",
+    ["20260215", "2026-W50-1", "2026-02-30", "2026-13-01"],
+)
+def test_add_rejects_invalid_date(db_path, bad_date):
+    with pytest.raises(SystemExit):
+        cli.main(["add", "5", "餐饮", "--date", bad_date])
+    conn = db.get_conn(db_path)
+    try:
+        assert db.list_entries(conn, 10) == []
+    finally:
+        conn.close()
+
+
 def test_stats_monthly(db_path, capsys):
     cli.main(["add", "12.5", "餐饮", "午饭", "--date", "2026-11-01"])
     cli.main(["add", "3", "交通", "公交", "--date", "2026-11-02"])

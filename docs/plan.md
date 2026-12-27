@@ -70,7 +70,7 @@
   - 产出：`campus_ledger/__main__.py`（`python -m campus_ledger`）+ 根目录 `ledger.py`（`python ledger.py`）+ 完善 `.gitignore`（忽略 `.venv/`、`__pycache__/`、`ledger.db`）。
   - 验证：两种方式各跑一遍 `add` + `list`，输出一致。
 
-- [ ] **3.2 端到端 CLI 测试** `tests/test_cli.py`
+- [x] **3.2 端到端 CLI 测试** `tests/test_cli.py`
   - 产出：用 `monkeypatch.setenv("CAMPUS_LEDGER_DB", tmp)` + `capsys` 跑完整链路：add→list→stats→export→edit→delete。
   - 验证：`pytest tests/test_cli.py -q` 通过，且全程不碰真实 `~/.campus-ledger`。
 

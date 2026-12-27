@@ -89,3 +89,39 @@ def test_delete(db_path, capsys):
     out = capsys.readouterr().out
     assert "午饭" not in out
     assert "（还没有记录）" in out
+
+
+def test_end_to_end_flow(db_path, capsys):
+    cli.main(["add", "12.5", "餐饮", "午饭", "--date", "2026-11-01"])
+    cli.main(["add", "3", "交通", "公交", "--date", "2026-11-02"])
+
+    cli.main(["list"])
+    out = capsys.readouterr().out
+    assert "12.50" in out
+    assert "餐饮" in out
+    assert "午饭" in out
+
+    cli.main(["stats", "--month", "2026-11"])
+    out = capsys.readouterr().out
+    assert "餐饮" in out
+    assert "交通" in out
+    assert "15.50" in out
+
+    cli.main(["export", "--month", "2026-11"])
+    out = capsys.readouterr().out
+    assert "日期,金额,分类,说明" in out
+    assert "12.50" in out
+    assert "餐饮" in out
+
+    eid = _first_id(db_path)  # 日期较新的「公交」
+    cli.main(["edit", str(eid), "--amount", "15"])
+    cli.main(["list"])
+    out = capsys.readouterr().out
+    assert "15.00" in out
+
+    cli.main(["delete", str(eid), "--yes"])
+    capsys.readouterr()  # 清掉 delete 的确认输出
+    cli.main(["list"])
+    out = capsys.readouterr().out
+    assert "公交" not in out
+    assert "午饭" in out

@@ -36,27 +36,27 @@
 
 > 目标：六个子命令逐条实现，每条都能在终端手动跑通。
 
-- [ ] **2.1 骨架 + add 命令** `campus_ledger/cli.py`
+- [x] **2.1 骨架 + add 命令** `campus_ledger/cli.py`
   - 产出：`build_parser()`（subparsers）+ `cmd_add()`，含金额/分类/日期校验与中文报错。
   - 验证：`python ledger.py add 12.5 餐饮 午饭 和舍友` 打印 `已记录 #1 ...`；`python ledger.py add 5 不存在 x` 报错并列出可选分类（非零退出）。
 
-- [ ] **2.2 list 命令**
+- [x] **2.2 list 命令**
   - 产出：`cmd_list()` + 中文等宽表格输出（`_display_width`/`_print_table`）。
   - 验证：`python ledger.py list` 打印表头 + 记录，中文列对齐；空库打印 `（还没有记录）`；`--limit 0` 报错。
 
-- [ ] **2.3 stats 命令**
+- [x] **2.3 stats 命令**
   - 产出：`cmd_stats()`，默认当月、`--month` 指定。
   - 验证：`python ledger.py stats --month 2026-11` 按金额降序列出分类并打印总计；无记录月份打印 `<月> 没有记录`。
 
-- [ ] **2.4 export 命令**
+- [x] **2.4 export 命令**
   - 产出：`cmd_export()` + `_rows_to_csv()`（表头、元字符串金额、UTF-8 BOM）。
   - 验证：`python ledger.py export --month 2026-11` 输出表头 + 记录；`--output out.csv` 生成文件，用 Excel/文本打开中文不乱码。
 
-- [ ] **2.5 delete 命令**
+- [x] **2.5 delete 命令**
   - 产出：`cmd_delete()`，默认 `input()` 确认、`--yes` 跳过。
   - 验证：`python ledger.py delete 1` 先打印目标并询问，`y` 删除、`n` 取消；`delete 1 --yes` 直接删；id 不存在报错。
 
-- [ ] **2.6 edit 命令**
+- [x] **2.6 edit 命令**
   - 产出：`cmd_edit()`，只更新指定字段，至少给一个字段。
   - 验证：`python ledger.py edit 1 --amount 15` 后 `list` 金额变 15.00、其他字段不变；不给字段报错；id 不存在报错。
 

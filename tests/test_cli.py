@@ -57,6 +57,15 @@ def test_export_month(db_path, capsys):
     assert "餐饮" in out
 
 
+def test_edit_amount(db_path, capsys):
+    cli.main(["add", "10", "餐饮", "午饭"])
+    eid = _first_id(db_path)
+    cli.main(["edit", str(eid), "--amount", "15"])
+    cli.main(["list"])
+    out = capsys.readouterr().out
+    assert "15.00" in out
+
+
 def test_delete(db_path, capsys):
     cli.main(["add", "10", "餐饮", "午饭"])
     eid = _first_id(db_path)

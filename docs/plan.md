@@ -56,7 +56,7 @@
   - 产出：`cmd_delete()`，默认 `input()` 确认、`--yes` 跳过。
   - 验证：`python ledger.py delete 1` 先打印目标并询问，`y` 删除、`n` 取消；`delete 1 --yes` 直接删；id 不存在报错。
 
-- [ ] **2.6 edit 命令**
+- [x] **2.6 edit 命令**
   - 产出：`cmd_edit()`，只更新指定字段，至少给一个字段。
   - 验证：`python ledger.py edit 1 --amount 15` 后 `list` 金额变 15.00、其他字段不变；不给字段报错；id 不存在报错。
 

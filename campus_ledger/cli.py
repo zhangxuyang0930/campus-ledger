@@ -50,6 +50,14 @@ def build_parser() -> argparse.ArgumentParser:
     p_delete.add_argument("-y", "--yes", action="store_true", help="跳过确认，直接删除")
     p_delete.set_defaults(func=cmd_delete)
 
+    p_edit = sub.add_parser("edit", help="编辑某条记录")
+    p_edit.add_argument("id", type=int, help="记录 id")
+    p_edit.add_argument("--amount", help="新金额（元）")
+    p_edit.add_argument("--category", help="新分类")
+    p_edit.add_argument("--desc", help="新说明")
+    p_edit.add_argument("--date", help="新日期 YYYY-MM-DD")
+    p_edit.set_defaults(func=cmd_edit)
+
     return parser
 
 
@@ -219,6 +227,41 @@ def cmd_delete(args) -> None:
         conn.close()
 
     print(f"已删除 #{args.id}")
+
+
+def cmd_edit(args) -> None:
+    if (
+        args.amount is None
+        and args.category is None
+        and args.desc is None
+        and args.date is None
+    ):
+        raise SystemExit("请至少指定一个要更新的字段（--amount/--category/--desc/--date）")
+
+    fields = {}
+    if args.amount is not None:
+        fields["amount_cents"] = _parse_amount(args.amount)
+    if args.category is not None:
+        fields["category"] = _validate_category(args.category)
+    if args.desc is not None:
+        fields["description"] = args.desc.strip()
+    if args.date is not None:
+        fields["date"] = _parse_date(args.date)
+
+    conn, _ = _open_db()
+    try:
+        if db.get_entry(conn, args.id) is None:
+            raise SystemExit(f"记录不存在：#{args.id}")
+        db.update_entry(conn, args.id, **fields)
+        entry = db.get_entry(conn, args.id)
+    finally:
+        conn.close()
+
+    print(
+        f"已更新 #{entry['id']}  {entry['date']}  "
+        f"{format_amount(entry['amount_cents'])} 元  "
+        f"[{entry['category']}]  {entry['description']}"
+    )
 
 
 def _rows_to_csv(rows) -> str:

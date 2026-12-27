@@ -66,17 +66,17 @@
 
 > 目标：打通两种运行方式，用端到端测试锁住整条链路，写 README，做最终验收。
 
-- [ ] **3.1 运行入口**
+- [x] **3.1 运行入口**
   - 产出：`campus_ledger/__main__.py`（`python -m campus_ledger`）+ 根目录 `ledger.py`（`python ledger.py`）+ 完善 `.gitignore`（忽略 `.venv/`、`__pycache__/`、`ledger.db`）。
   - 验证：两种方式各跑一遍 `add` + `list`，输出一致。
 
-- [ ] **3.2 端到端 CLI 测试** `tests/test_cli.py`
+- [x] **3.2 端到端 CLI 测试** `tests/test_cli.py`
   - 产出：用 `monkeypatch.setenv("CAMPUS_LEDGER_DB", tmp)` + `capsys` 跑完整链路：add→list→stats→export→edit→delete。
   - 验证：`pytest tests/test_cli.py -q` 通过，且全程不碰真实 `~/.campus-ledger`。
 
-- [ ] **3.3 最终验收**
+- [x] **3.3 最终验收**
   - 验证：全量 `pytest -q` 通过（无失败、无跳过）；临时 `CAMPUS_LEDGER_DB` 下依次跑 add（今天 + 补记）→ list → stats（当月/指定月）→ export（stdout/文件）→ edit → delete，输出符合 spec.md；确认代码只用标准库（`grep -R import` 无第三方依赖）。
 
-- [ ] **3.4 README 使用说明** `README.md`
+- [x] **3.4 README 使用说明** `README.md`
   - 产出：安装步骤（建虚拟环境、装 pytest）、两种运行方式、六个命令的用法与示例（示例输出取自实际运行）、怎么跑测试。
   - 验证：全新克隆后只照 README 操作能安装、跑测试并通过示例命令。

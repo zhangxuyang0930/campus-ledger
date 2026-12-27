@@ -17,7 +17,7 @@
   - 产出：`CATEGORIES` 常量元组 + `is_valid(category) -> bool`。
   - 验证：`tests/test_categories.py` 覆盖合法/非法分类，`pytest tests/test_categories.py -q` 通过。
 
-- [ ] **1.2 金额模块** `campus_ledger/money.py`
+- [x] **1.2 金额模块** `campus_ledger/money.py`
   - 产出：`parse_amount(s) -> int`（元→分）、`format_amount(cents) -> str`（分→元字符串）。
   - 边界务必覆盖：整数、一位/两位小数、前导零、前后空格；拒绝空/非数字/`<=0`/超过两位小数/负号/科学计数法。
   - 验证：`tests/test_money.py` 用 `parametrize` 覆盖上述边界，`pytest tests/test_money.py -q` 通过。

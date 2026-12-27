@@ -44,7 +44,7 @@
   - 产出：`cmd_list()` + 中文等宽表格输出（`_display_width`/`_print_table`）。
   - 验证：`python ledger.py list` 打印表头 + 记录，中文列对齐；空库打印 `（还没有记录）`；`--limit 0` 报错。
 
-- [ ] **2.3 stats 命令**
+- [x] **2.3 stats 命令**
   - 产出：`cmd_stats()`，默认当月、`--month` 指定。
   - 验证：`python ledger.py stats --month 2026-11` 按金额降序列出分类并打印总计；无记录月份打印 `<月> 没有记录`。
 

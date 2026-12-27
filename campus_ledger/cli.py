@@ -33,6 +33,10 @@ def build_parser() -> argparse.ArgumentParser:
     p_list.add_argument("--limit", type=int, default=10, help="显示条数，默认 10")
     p_list.set_defaults(func=cmd_list)
 
+    p_stats = sub.add_parser("stats", help="按月按分类统计")
+    p_stats.add_argument("--month", help="月份 YYYY-MM，默认当月")
+    p_stats.set_defaults(func=cmd_stats)
+
     return parser
 
 
@@ -61,6 +65,23 @@ def _parse_date(text: str | None) -> str:
         return date.fromisoformat(text).isoformat()
     except ValueError:
         raise SystemExit(f"日期格式不正确：{text!r}，应为 YYYY-MM-DD") from None
+
+
+def _parse_month(text: str | None) -> str:
+    if text is None:
+        return date.today().strftime("%Y-%m")
+    if (
+        len(text) != 7
+        or text[4] != "-"
+        or not text[:4].isdigit()
+        or not text[5:].isdigit()
+    ):
+        raise SystemExit(f"月份格式不正确：{text!r}，应为 YYYY-MM")
+    year = int(text[:4])
+    month = int(text[5:])
+    if year < 1 or not 1 <= month <= 12:
+        raise SystemExit(f"月份格式不正确：{text!r}，应为 YYYY-MM")
+    return text
 
 
 def _open_db():
@@ -110,6 +131,32 @@ def cmd_list(args) -> None:
             for r in rows
         ],
     )
+
+
+def cmd_stats(args) -> None:
+    month = _parse_month(args.month)
+
+    conn, _ = _open_db()
+    try:
+        rows = db.stats_by_category(conn, month)
+    finally:
+        conn.close()
+
+    if not rows:
+        print(f"{month} 没有记录")
+        return
+
+    print(f"月份：{month}")
+    _print_table(
+        ("分类", "笔数", "合计（元）"),
+        [
+            (r["category"], str(r["cnt"]), format_amount(r["total_cents"]))
+            for r in rows
+        ],
+    )
+    total_cnt = sum(r["cnt"] for r in rows)
+    total_cents = sum(r["total_cents"] for r in rows)
+    print(f"总计：{total_cnt} 笔，{format_amount(total_cents)} 元")
 
 
 # ---------------------------------------------------------------------------

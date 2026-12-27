@@ -77,6 +77,6 @@
 - [x] **3.3 最终验收**
   - 验证：全量 `pytest -q` 通过（无失败、无跳过）；临时 `CAMPUS_LEDGER_DB` 下依次跑 add（今天 + 补记）→ list → stats（当月/指定月）→ export（stdout/文件）→ edit → delete，输出符合 spec.md；确认代码只用标准库（`grep -R import` 无第三方依赖）。
 
-- [ ] **3.4 README 使用说明** `README.md`
+- [x] **3.4 README 使用说明** `README.md`
   - 产出：安装步骤（建虚拟环境、装 pytest）、两种运行方式、六个命令的用法与示例（示例输出取自实际运行）、怎么跑测试。
   - 验证：全新克隆后只照 README 操作能安装、跑测试并通过示例命令。

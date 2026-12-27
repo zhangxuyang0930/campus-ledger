@@ -2,13 +2,13 @@
 
 - 更新时间：2026-12-27
 - 更新者（工具 + 模型）：Claude Code（deepseek-v4-pro）
-- 分支和所基于的提交：feat/cli @ bb4da15（feat: 新增 list 命令（任务 2.2））
+- 分支和所基于的提交：feat/cli @ 77f4307（wip: 统计做到 2.3，测试已写、实现未开始）
 
 ## 1. 现在做到哪
 
 - 里程碑 1（数据层）全部完成：`categories.py` / `money.py` / `db.py`（含 `stats_by_category`、`fetch_for_export`）均已实现并有测试。
 - 里程碑 2 CLI 已完成任务 2.1 add（提交 5e86892）、2.2 list（提交 bb4da15）。`build_parser()` 目前只注册了 `add` 和 `list` 两个子命令。
-- 工作区有一处**未提交**改动：`tests/test_cli.py` 新增了 `test_stats_monthly`（任务 2.3 的先写测试），它调用 `cli.main(["stats", "--month", "2026-11"])`，断言输出含「餐饮」「交通」和总计「15.50」。
+- `tests/test_cli.py` 里已有任务 2.3 的先写测试 `test_stats_monthly`（随 wip 提交 `77f4307` 入库），它调用 `cli.main(["stats", "--month", "2026-11"])`，断言输出含「餐饮」「交通」和总计「15.50」。
 - `campus_ledger/cli.py` 里还没有 `stats` 子命令和 `cmd_stats()`，所以这条新测试当前预期会失败。
 
 ## 2. 下一步（按顺序，写到能直接照做）
@@ -49,7 +49,7 @@
 
 ## 6. 已知问题
 
-- 工作区 `tests/test_cli.py` 的 `test_stats_monthly` 是未提交的先写测试，而 `stats` 子命令还没实现，所以它当前会失败（argparse 找不到 `stats` 子命令会抛 `SystemExit`，该测试未捕获）。实现任务 2.3 后即恢复。
+- `tests/test_cli.py` 的 `test_stats_monthly` 是已随 wip 提交入库的先写测试，而 `stats` 子命令还没实现，所以它当前会失败（argparse 找不到 `stats` 子命令会抛 `SystemExit`，该测试未捕获）。实现任务 2.3 后即恢复。
 - 实测（2026-12-27）：全量 `./.venv/Scripts/python.exe -m pytest -q` 结果为 `30 passed, 1 failed`，唯一失败项 `tests/test_cli.py::test_stats_monthly`，报错 `SystemExit: 2`（即上一条：`stats` 未实现）。实现任务 2.3 后应恢复为全部通过。
 
 ## 7. 待确认的事

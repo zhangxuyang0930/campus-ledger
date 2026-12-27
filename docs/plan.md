@@ -13,20 +13,20 @@
 
 > 目标：不写任何命令行，先把分类、金额、数据库三块纯逻辑做完，各自有单元测试。CLI 在里程碑 2 再接入。
 
-- [ ] **1.1 分类模块** `campus_ledger/categories.py`
+- [x] **1.1 分类模块** `campus_ledger/categories.py`
   - 产出：`CATEGORIES` 常量元组 + `is_valid(category) -> bool`。
   - 验证：`tests/test_categories.py` 覆盖合法/非法分类，`pytest tests/test_categories.py -q` 通过。
 
-- [ ] **1.2 金额模块** `campus_ledger/money.py`
+- [x] **1.2 金额模块** `campus_ledger/money.py`
   - 产出：`parse_amount(s) -> int`（元→分）、`format_amount(cents) -> str`（分→元字符串）。
   - 边界务必覆盖：整数、一位/两位小数、前导零、前后空格；拒绝空/非数字/`<=0`/超过两位小数/负号/科学计数法。
   - 验证：`tests/test_money.py` 用 `parametrize` 覆盖上述边界，`pytest tests/test_money.py -q` 通过。
 
-- [ ] **1.3 建表 + 基础查询** `campus_ledger/db.py`（上）
+- [x] **1.3 建表 + 基础查询** `campus_ledger/db.py`（上）
   - 产出：`resolve_db_path()`、`get_conn()`、`init_db()`、`add_entry()`、`list_entries()`、`get_entry()`。
   - 验证：`tests/test_db.py` 里用 `tmp_path` 建临时库，覆盖 add→list 排序（`date DESC, id DESC`）、`--limit`、按 id 取单条；`pytest tests/test_db.py -q` 通过。
 
-- [ ] **1.4 变更与统计** `campus_ledger/db.py`（下）
+- [x] **1.4 变更与统计** `campus_ledger/db.py`（下）
   - 产出：`update_entry()`（只更新指定字段）、`delete_entry()`、`stats_by_category()`（按月过滤 + GROUP BY + 降序）、`fetch_for_export()`（全部/按月）。
   - 验证：扩展 `tests/test_db.py`，覆盖「update 只改传入字段」「delete 幂等（删不存在返回 False）」「stats 排除其他月份」「导出按月筛选」；全量通过。
 

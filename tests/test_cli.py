@@ -27,3 +27,13 @@ def test_add_invalid_category(db_path):
 def test_add_invalid_amount(db_path):
     with pytest.raises(SystemExit):
         cli.main(["add", "-5", "餐饮", "x"])
+
+
+def test_stats_monthly(db_path, capsys):
+    cli.main(["add", "12.5", "餐饮", "午饭", "--date", "2026-11-01"])
+    cli.main(["add", "3", "交通", "公交", "--date", "2026-11-02"])
+    cli.main(["stats", "--month", "2026-11"])
+    out = capsys.readouterr().out
+    assert "餐饮" in out
+    assert "交通" in out
+    assert "15.50" in out  # 总计
